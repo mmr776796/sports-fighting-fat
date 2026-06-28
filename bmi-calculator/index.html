@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI 计算器</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  :root {
+    --ink: #2c2c2c;
+    --accent: #FFBF78;
+    --accent-dark: #e8a85a;
+    --line: #b0a090;
+    --red: #d4786e;
+    --green: #6b9e6b;
+    --blue: #6b8a9e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: transparent !important;
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  /* === 正方形容器 === */
+  .sketch-card {
+    position: relative;
+    width: 380px;
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    padding: 32px 28px 24px;
+    background: transparent;
+    border-radius: 4px;
+    border: 2.5px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* 顶部胶带 */
+  .tape {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70px;
+    height: 24px;
+    background: rgba(255,191,120,0.45);
+    border: 1px dashed rgba(0,0,0,0.15);
+    border-radius: 2px;
+  }
+  .tape::after {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 20px;
+    background: rgba(255,191,120,0.3);
+    border: 1px dashed rgba(0,0,0,0.1);
+    border-radius: 2px;
+  }
+
+  /* === 标题 === */
+  h1 {
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: 4px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+    position: relative;
+    padding-bottom: 8px;
+  }
+  /* 标题下方短横线装饰 */
+  h1::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 1px;
+  }
+
+  /* === 性别切换 === */
+  .gender-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .gender-btn {
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 400;
+    padding: 5px 22px;
+    background: transparent;
+    border: 2px solid var(--line);
+    border-radius: 20px;
+    color: #888;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .gender-btn.active {
+    border-color: var(--ink);
+    color: var(--ink);
+    background: var(--accent);
+    font-weight: 500;
+  }
+  .gender-btn:hover {
+    border-color: var(--ink);
+  }
+
+  /* === 输入组 === */
+  .input-group {
+    flex-shrink: 0;
+  }
+  .input-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+  .label-icon {
+    font-size: 1.1rem;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* === 滑块 === */
+  input[type="range"] {
+    -webkit-appearance: none;
+    flex: 1;
+    height: 6px;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    margin-top: -12px;
+    cursor: grab;
+    background: var(--accent);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    transition: transform 0.1s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.15);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: grab;
+  }
+
+  /* === 数字输入框 === */
+  .number-input {
+    width: 68px;
+    text-align: center;
+    font-family: inherit;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--ink);
+    background: rgba(255,255,255,0.55);
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 4px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    -moz-appearance: textfield;
+  }
+  .number-input::-webkit-inner-spin-button,
+  .number-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .number-input:focus {
+    border-color: var(--ink);
+    background: rgba(255,255,255,0.8);
+  }
+  .unit-label {
+    font-size: 0.8rem;
+    color: #999;
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+
+  /* === 计算按钮 === */
+  .calc-btn {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    font-family: inherit;
+    font-size: 1.15rem;
+    font-weight: 500;
+    letter-spacing: 4px;
+    color: var(--ink);
+    background: var(--accent);
+    border: 2.5px solid var(--ink);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+  }
+  .calc-btn:hover {
+    background: var(--accent-dark);
+  }
+  .calc-btn:active {
+    transform: scale(0.97);
+  }
+
+  /* === 结果区域 === */
+  .result-area {
+    display: none;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .bmi-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+  }
+  .bmi-number {
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .bmi-unit {
+    font-size: 0.8rem;
+    color: #999;
+    font-weight: 400;
+  }
+  .bmi-category {
+    display: inline-block;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 4px 18px;
+    margin-top: 4px;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    letter-spacing: 2px;
+  }
+  .bmi-category.under  { color: var(--blue);  border-color: var(--blue); }
+  .bmi-category.normal { color: var(--green); border-color: var(--green); }
+  .bmi-category.over   { color: var(--accent-dark); border-color: var(--accent-dark); }
+  .bmi-category.obese  { color: var(--red);   border-color: var(--red); }
+
+  /* === 刻度尺 === */
+  .scale-bar {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 0.65rem;
+    font-weight: 400;
+    color: #999;
+    position: relative;
+    padding: 0 2px;
+  }
+  .scale-bar::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--line);
+    border-radius: 1px;
+  }
+  .scale-indicator {
+    position: absolute;
+    top: -11px;
+    width: 8px;
+    height: 8px;
+    background: var(--ink);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    transition: left 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* === 响应式 === */
+  @media (max-width: 420px) {
+    .sketch-card { padding: 24px 16px 16px; }
+    h1 { font-size: 1.35rem; letter-spacing: 3px; }
+    .bmi-number { font-size: 2.2rem; }
+    .calc-btn { font-size: 1.05rem; padding: 10px; letter-spacing: 2px; }
+    .number-input { width: 56px; font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sketch-card">
+  <div class="tape"></div>
+
+  <h1>计算你的BMI</h1>
+
+  <!-- 性别 -->
+  <div class="gender-toggle">
+    <button class="gender-btn active" data-gender="male">&#128102; 男生</button>
+    <button class="gender-btn" data-gender="female">&#128103; 女生</button>
+  </div>
+
+  <!-- 身高 -->
+  <div class="input-group">
+    <label><span class="label-icon">&#128207;</span> 身高</label>
+    <div class="slider-row">
+      <input type="range" id="heightSlider" min="100" max="220" value="170" step="1">
+      <input type="number" class="number-input" id="heightInput" value="170" min="100" max="220" step="1" inputmode="numeric">
+      <span class="unit-label">cm</span>
+    </div>
+  </div>
+
+  <!-- 体重 -->
+  <div class="input-group">
+    <label><span class="label-icon">&#9878;&#65039;</span> 体重</label>
+    <div class="slider-row">
+      <input type="range" id="weightSlider" min="30" max="150" value="65" step="0.5">
+      <input type="number" class="number-input" id="weightInput" value="65" min="30" max="150" step="0.5" inputmode="decimal">
+      <span class="unit-label">kg</span>
+    </div>
+  </div>
+
+  <!-- 计算按钮 -->
+  <button class="calc-btn" id="calcBtn">算一算</button>
+
+  <!-- 结果 -->
+  <div class="result-area" id="resultArea">
+    <div class="bmi-row">
+      <span class="bmi-number" id="bmiValue">--</span>
+      <span class="bmi-unit">kg/m&#178;</span>
+    </div>
+    <span class="bmi-category" id="bmiCategory">--</span>
+    <div class="scale-bar" style="position:relative;">
+      <span>偏瘦</span><span>正常</span><span>偏重</span><span>肥胖</span>
+      <span class="scale-indicator" id="scaleDot" style="left:50%;"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var heightSlider = document.getElementById('heightSlider');
+  var heightInput  = document.getElementById('heightInput');
+  var weightSlider = document.getElementById('weightSlider');
+  var weightInput  = document.getElementById('weightInput');
+  var calcBtn      = document.getElementById('calcBtn');
+  var resultArea   = document.getElementById('resultArea');
+  var bmiValue     = document.getElementById('bmiValue');
+  var bmiCategory  = document.getElementById('bmiCategory');
+  var scaleDot     = document.getElementById('scaleDot');
+  var genderBtns   = document.querySelectorAll('.gender-btn');
+
+  var gender = 'male';
+
+  // === 滑块拖动 → 实时同步到输入框 ===
+  function syncHeightFromSlider() {
+    heightInput.value = heightSlider.value;
+    updateBMI();
+  }
+  function syncWeightFromSlider() {
+    weightInput.value = weightSlider.value;
+    updateBMI();
+  }
+
+  // === 输入框 → 仅在失焦或按回车时校验并同步（不干扰逐字输入） ===
+  function commitHeightInput() {
+    var raw = heightInput.value.trim();
+    if (raw === '') return; // 空白不动，让用户继续输
+    var v = parseFloat(raw);
+    if (isNaN(v)) { heightInput.value = heightSlider.value; return; }
+    if (v < 100) v = 100;
+    if (v > 220) v = 220;
+    v = Math.round(v);
+    heightSlider.value = v;
+    heightInput.value = v;
+    updateBMI();
+  }
+
+  function commitWeightInput() {
+    var raw = weightInput.value.trim();
+    if (raw === '') return;
+    var v = parseFloat(raw);
+    if (isNaN(v)) { weightInput.value = weightSlider.value; return; }
+    if (v < 30) v = 30;
+    if (v > 150) v = 150;
+    weightSlider.value = v;
+    weightInput.value = v;
+    updateBMI();
+  }
+
+  heightSlider.addEventListener('input', syncHeightFromSlider);
+  weightSlider.addEventListener('input', syncWeightFromSlider);
+  heightInput.addEventListener('blur', commitHeightInput);
+  heightInput.addEventListener('change', commitHeightInput);
+  weightInput.addEventListener('blur', commitWeightInput);
+  weightInput.addEventListener('change', commitWeightInput);
+
+  // === 性别切换 ===
+  genderBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      genderBtns.forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      gender = btn.dataset.gender;
+      updateBMI();
+    });
+  });
+
+  // === 计算按钮 ===
+  calcBtn.addEventListener('click', function() {
+    commitHeightInput();
+    commitWeightInput();
+    updateBMI();
+    calcBtn.style.transform = 'scale(0.95)';
+    setTimeout(function() { calcBtn.style.transform = ''; }, 150);
+  });
+
+  // === BMI 计算 ===
+  function updateBMI() {
+    var h = parseFloat(heightSlider.value) / 100;
+    var w = parseFloat(weightSlider.value);
+    var bmi = w / (h * h);
+    var rounded = bmi.toFixed(1);
+
+    resultArea.style.display = 'block';
+    bmiValue.textContent = rounded;
+
+    var category, cssClass, dotPercent;
+    if (bmi < 18.5) {
+      category = '偏瘦'; cssClass = 'under'; dotPercent = 8;
+    } else if (bmi < 24) {
+      category = '正常'; cssClass = 'normal'; dotPercent = 35;
+    } else if (bmi < 28) {
+      category = '偏重'; cssClass = 'over'; dotPercent = 65;
+    } else {
+      category = '肥胖'; cssClass = 'obese'; dotPercent = 88;
+    }
+
+    bmiCategory.textContent = category;
+    bmiCategory.className = 'bmi-category ' + cssClass;
+    scaleDot.style.left = dotPercent + '%';
+  }
+
+  updateBMI();
+})();
+</script>
+</body>
+</html>
